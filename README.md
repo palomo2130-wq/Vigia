@@ -15,23 +15,24 @@ App Android + servidor local **gratis** para tu cámara **CAM720** en casa (uso 
 | `app/` | App Android (Kotlin + Compose + CameraX + ML Kit + MobileFaceNet) |
 | `servidor_pc/` | Servidor Python que corre en tu PC y habla con la CAM720 |
 
-## Puesta en marcha
+## Tu cámara: CAM720 «Balcón» (192.168.1.13)
 
-### 1. Encuentra la URL de tu CAM720
-Conecta la cámara al WiFi y usa una app como **Fing** para ver su IP (ej. `192.168.1.50`).
-Prueba en el navegador:
-```
-http://192.168.1.50:8080/video
-```
-Si no abre, dime la marca/modelo exacto y te doy la ruta RTSP (suele ser `rtsp://...:554/stream1` o `/live`).
+Esta cámara usa **protocolo P2P propietario** (JOOAN / QACloud): no expone RTSP ni MJPEG abierto en la LAN, pero **sí funciona** con el visor oficial gratuito de Windows.
+
+### 1. Instala el visor oficial de CAM720 para Windows (gratis)
+👉 https://use1upgrade.jooancloud.com/vms/rev/CAM720_PC_download.html  
+(Página oficial: https://www.jooancam.com/pages/download-cam720app)
+
+Inicia sesión con tu cuenta de la app CAM720 (o modo local) y deja la cámara **«Balcón»** mostrándose en pantalla.
 
 ### 2. Arranca el servidor en tu PC
-Doble clic en `servidor_pc\INICIAR.bat`, pega la URL de tu cámara y Enter.
-Instala dependencias automáticamente la primera vez. El servidor queda en `http://IP_DEL_PC:8765`.
+Doble clic en `servidor_pc\INICIAR.bat`. Instala dependencias la primera vez y captura la ventana «Balcón» para **grabar clips, reconocer caras y enviar avisos a Telegram**. El servidor queda en `http://IP_DEL_PC:8765`.
+
+> Si luego conectas otra cámara con URL directa: `python vigia_server.py --cam "http://IP:8080/video"`.
 
 Opcional: avisos a Telegram:
 ```powershell
-python vigia_server.py --cam "http://192.168.1.50:8080/video" --tg-token "TOKEN" --tg-chat "CHAT_ID"
+python vigia_server.py --ventana "Balcon" --tg-token "TOKEN" --tg-chat "CHAT_ID"
 ```
 
 ### 3. Configura la app

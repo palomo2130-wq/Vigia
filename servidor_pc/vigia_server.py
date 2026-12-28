@@ -27,6 +27,15 @@ from pathlib import Path
 import cv2
 import numpy as np
 import requests
+try:
+    import mss
+    import mss.tools
+except ImportError:
+    mss = None
+try:
+    import pygetwindow as gw
+except ImportError:
+    gw = None
 
 BASE = Path(__file__).parent
 CLIPS = BASE / "clips"
@@ -38,7 +47,25 @@ personas = []
 if PERSONAS_FILE.exists():
     personas = json.loads(PERSONAS_FILE.read_text(encoding="utf-8"))
 
-cfg = {"cam": "", "tg_token": "", "tg_chat": "", "umbral": 0.42, "dias": 7, "cooldown": 30}
+cfg = {"cam": "", "ventana": "", "tg_token": "", "tg_chat": "", "umbral": 0.42, "dias": 7, "cooldown": 30}
+
+def abrir_ventana(keyword):
+    """Captura la ventana del visor CAM720 (ej. 'Balcón') en Windows."""
+    if mss is None or gw is None:
+        raise RuntimeError("Falta mss o pygetwindow (pip install -r requirements.txt)")
+    wins = [w for w in gw.getAllWindows() if keyword.lower() in (w.title or "").lower()]
+    if not wins:
+        raise RuntimeError(f"No se encontró ninguna ventana con '{keyword}'. Abre el visor CAM720 y deja 'Balcón' visible.")
+    w = wins[0]
+    # coordenadas clientes aproximadas de la ventana
+    left, top, width, height = w.left, w.top, max(w.width, 320), max(w.height, 240)
+    return {"left": left, "top": top, "width": width, "height": height}
+
+def leer_frame_ventana(mon, region):
+    with mss.mss() as sct:
+        img = sct.grab(region)
+        arr = np.frombuffer(img.bgra, dtype=np.uint8).reshape(img.height, img.width, 4)
+        return cv2.cvtColor(arr, cv2.COLOR_BGRA2BGR)
 ultimo_aviso = {}
 lock = threading.Lock()
 
@@ -63,11 +90,20 @@ def rotar_clips():
 
 def main_loop():
     global personas
-    print("Abriendo cámara:", cfg["cam"])
-    cap = cv2.VideoCapture(cfg["cam"])
-    if not cap.isOpened():
-        print("❌ No se pudo abrir la cámara. Revisa la URL o usa --cam http://IP:8080/video")
-        return
+    cap = None
+    region = None
+    if cfg["ventana"]:
+        print("Modo ventana (CAM720):", cfg["ventana"])
+        try:
+            region = abrir_ventana(cfg["ventana"])
+        except Exception as e:
+            print("❌", e); return
+    else:
+        print("Abriendo cámara:", cfg["cam"])
+        cap = cv2.VideoCapture(cfg["cam"])
+        if not cap.isOpened():
+            print("❌ No se pudo abrir la cámara. Usa --ventana Balcon con el visor CAM720 abierto.")
+            return
     # Detector Haar incluido en OpenCV (rápido, sin descargas) para recortar el rostro
     cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
     try:
@@ -85,7 +121,13 @@ def main_loop():
     grabando = None
     frame_inicio = None
     while True:
-        ok, frame = cap.read()
+        if cap is not None:
+            ok, frame = cap.read()
+        else:
+            try:
+                frame = leer_frame_ventana(None, region); ok = frame is not None
+            except Exception:
+                ok = False
         if not ok:
             time.sleep(0.5); continue
         gris = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -124,8 +166,8 @@ def main_loop():
             stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
             path = CLIPS / f"cam720_{stamp}.mp4"
             fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-            fps = cap.get(cv2.CAP_PROP_FPS) or 15.0
-            size = (int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+            fps = (cap.get(cv2.CAP_PROP_FPS) or 15.0) if cap is not None else 12.0
+            size = (int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))) if cap is not None else (region["width"], region["height"])
             grabando = cv2.VideoWriter(str(path), fourcc, fps, size)
             frame_inicio = ahora
         grabando.write(frame)
@@ -181,13 +223,16 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cam", required=True, help="URL RTSP o MJPEG de tu CAM720")
+    ap.add_argument("--cam", default="", help="URL RTSP o MJPEG (opcional si usas --ventana)")
+    ap.add_argument("--ventana", default="", help="Palabra del título de la ventana CAM720, ej. Balcon")
     ap.add_argument("--tg-token", default="")
     ap.add_argument("--tg-chat", default="")
     ap.add_argument("--puerto", type=int, default=8765)
     ap.add_argument("--dias", type=int, default=7)
     a = ap.parse_args()
-    cfg.update(cam=a.cam, tg_token=a.tg_token, tg_chat=a.tg_chat, dias=a.dias)
+    cfg.update(cam=a.cam, ventana=a.ventana, tg_token=a.tg_token, tg_chat=a.tg_chat, dias=a.dias)
+    if not a.cam and not a.ventana:
+        print("Debes indicar --ventana Balcon o --cam URL"); sys.exit(1)
     threading.Thread(target=main_loop, daemon=True).start()
     print(f"🌐 Servidor en http://0.0.0.0:{a.puerto}  (clips se borran tras {a.dias} días)")
     ThreadingHTTPServer(("0.0.0.0", a.puerto), Handler).serve_forever()

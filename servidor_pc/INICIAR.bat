@@ -2,9 +2,12 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 echo ============================================
-echo   VIGIA - Servidor local para CAM720
+echo   VIGIA - CAM720 "Balcon" (servidor local gratis)
 echo ============================================
 echo.
+echo 1) Abre el visor CAM720 en Windows y deja la camara "Balcon" visible.
+echo 2) Luego pulsa una tecla para continuar...
+pause >nul
 if not exist venv (
     echo Creando entorno virtual...
     python -m venv venv
@@ -12,6 +15,5 @@ if not exist venv (
 call venv\Scripts\activate.bat
 pip install -q -r requirements.txt
 echo.
-set /p CAM="Pega la URL de tu CAM720 (ej. http://192.168.1.50:8080/video): "
-python vigia_server.py --cam "%CAM%" --puerto 8765
+python vigia_server.py --ventana "Balcon" --puerto 8765
 pause
