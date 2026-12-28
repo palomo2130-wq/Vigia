@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidad — Vigía</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; line-height: 1.65; color: #23291F; }
+    h1, h2 { color: #233A4A; }
+  </style>
+</head>
+<body>
+  <h1>Política de privacidad — Vigía</h1>
+  <p><strong>Aplicación:</strong> Vigía (com.henry.vigia) · uso doméstico personal</p>
+  <p><strong>Última actualización:</strong> 28 de diciembre de 2026</p>
+
+  <h2>1. Resumen</h2>
+  <p>Vigía permite ver y grabar la cámara CAM720 instalada en la casa del titular, y reconocer únicamente a las personas que el titular haya registrado con su consentimiento. Todo se procesa en el dispositivo y en el ordenador del propio usuario, dentro de su red local.</p>
+
+  <h2>2. Datos que se guardan</h2>
+  <ul>
+    <li><strong>Videos:</strong> clips de la cámara guardados en el disco del PC del usuario, con borrado automático tras 7 días.</li>
+    <li><strong>Plantillas faciales:</strong> vectores numéricos de 128 valores generados por MobileFaceNet; no se guardan fotografías de las personas registradas. Se almacenan en el teléfono y, si el usuario pulsa «Enviar rostros al servidor de casa», en el PC del usuario (archivo <code>personas.json</code>). Son datos biométricos sensibles (Ley 1581 de 2012): solo se registran con consentimiento expreso.</li>
+    <li><strong>Ajustes:</strong> direcciones de la cámara y del servidor local.</li>
+  </ul>
+
+  <h2>3. Permisos</h2>
+  <p><code>CAMERA</code> se usa solo para registrar a las personas autorizadas. <code>INTERNET</code> se usa exclusivamente para conectarse a la cámara y al servidor en la red local, y —si el usuario lo configura voluntariamente— para enviar un aviso a su propio chat de Telegram.</p>
+
+  <h2>4. Compartición con terceros</h2>
+  <p>La app no contiene publicidad ni analítica y no comparte datos con terceros. Si se activa la opción de Telegram, únicamente se envía al chat privado del titular el aviso y la imagen del evento detectado.</p>
+
+  <h2>5. Borrado y contacto</h2>
+  <p>Las plantillas se pueden borrar desde «Personas → Borrar todas» o eliminando <code>personas.json</code> en el PC. Los clips se borran solos a los 7 días o manualmente de la carpeta <code>clips</code>.</p>
+  <p>Contacto: <strong>henrygiraldo70@hotmail.com</strong>.</p>
+
+  <h2>6. Aviso legal</h2>
+  <p>El titular debe informar de la videovigilancia con un cartel visible y abstenerse de grabar zonas privadas de terceros, conforme a la Ley 1581 de 2012 y la Constitución Política de Colombia.</p>
+</body>
+</html>
