@@ -53,7 +53,8 @@ def abrir_ventana(keyword):
     """Captura la ventana del visor CAM720 (ej. 'Balcón') en Windows."""
     if mss is None or gw is None:
         raise RuntimeError("Falta mss o pygetwindow (pip install -r requirements.txt)")
-    wins = [w for w in gw.getAllWindows() if keyword.lower() in (w.title or "").lower()]
+    keywords = [k.strip().lower() for k in keyword.split(",") if k.strip()]
+    wins = [w for w in gw.getAllWindows() if any(k in (w.title or "").lower() for k in keywords)]
     if not wins:
         raise RuntimeError(f"No se encontró ninguna ventana con '{keyword}'. Abre el visor CAM720 y deja 'Balcón' visible.")
     w = wins[0]
